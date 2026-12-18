@@ -1,0 +1,20 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Movement {
+  id        String   @id @default(uuid())
+  itemId    String
+  siteId    String
+  quantity  Int
+  actor     String
+  createdAt DateTime @default(now())
+
+  @@index([itemId, siteId])
+}
