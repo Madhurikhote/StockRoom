@@ -1,0 +1,42 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransferStatus {
+  DRAFT
+  DISPATCHED
+  RECEIVED
+}
+
+model Movement {
+  id        String   @id @default(uuid())
+  itemId    String
+  siteId    String
+  quantity  Int
+  actor     String
+  createdAt DateTime @default(now())
+
+  @@index([itemId, siteId])
+}
+
+model Transfer {
+  id         String         @id @default(uuid())
+  itemId     String
+  fromSiteId String
+  toSiteId   String
+  quantity   Int
+  status     TransferStatus @default(DRAFT)
+  actor      String
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([itemId, fromSiteId])
+  @@index([itemId, toSiteId])
+  @@index([status])
+}
