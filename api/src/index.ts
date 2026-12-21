@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import pool from './db';
 import redisClient from './redis';
 import movementRoutes from './routes/movements';
+import transferRoutes from './routes/transfers';
 
 dotenv.config();
 
@@ -13,6 +14,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use('/movements', movementRoutes);
+app.use('/transfers', transferRoutes);
 const PORT = Number(process.env.PORT) || 5000;
 
 // Health Check API
