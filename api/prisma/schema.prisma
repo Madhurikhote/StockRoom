@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,11 +9,12 @@ datasource db {
 
 model Movement {
   id        String   @id @default(uuid())
+  companyId String   @default("default-company") @map("company_id")
   itemId    String
   siteId    String
   quantity  Int
   actor     String
   createdAt DateTime @default(now())
 
-  @@index([itemId, siteId])
+  @@index([companyId, itemId, siteId])
 }
