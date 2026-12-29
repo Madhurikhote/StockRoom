@@ -1,11 +1,10 @@
 
-
 import { Router, Request, Response } from 'express';
 import prisma from '../prisma';
 
 const router = Router();
 
-// POST: Create a new stock movement
+// POST: Create a new stock movement and emit real-time update
 router.post('/', async (req: Request, res: Response) => {
     try {
         const { itemId, siteId, quantity, actor } = req.body;
@@ -31,9 +30,35 @@ router.post('/', async (req: Request, res: Response) => {
             }
         });
 
+        // Calculate updated stock
+        const result = await prisma.movement.aggregate({
+            where: {
+                itemId,
+                siteId
+            },
+            _sum: {
+                quantity: true
+            }
+        });
+
+        const stockOnHand = result._sum.quantity ?? 0;
+
+        // Emit real-time stock update using Socket.io
+        const io = req.app.get('io');
+
+        if (io) {
+            io.emit('stock-update', {
+                itemId,
+                siteId,
+                stockOnHand,
+                movement
+            });
+        }
+
         return res.status(201).json({
             message: 'Stock movement created successfully',
-            movement
+            movement,
+            stockOnHand
         });
 
     } catch (error) {
@@ -48,7 +73,7 @@ router.post('/', async (req: Request, res: Response) => {
 router.get('/stock/:itemId/:siteId', async (req: Request, res: Response) => {
     try {
         const itemId = String(req.params.itemId ?? '');
-const siteId = String(req.params.siteId ?? '');
+        const siteId = String(req.params.siteId ?? '');
 
         if (!itemId || !siteId) {
             return res.status(400).json({
@@ -94,4 +119,3 @@ router.all('/:id', (req: Request, res: Response) => {
 });
 
 export default router;
-
